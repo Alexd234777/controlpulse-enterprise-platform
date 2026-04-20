@@ -29,14 +29,20 @@ public class Issue {
 
     @NotBlank
     @Column(nullable = false)
-    private String severity; // LOW, MEDIUM, HIGH
+    private String severity;
 
     @NotBlank
     @Column(nullable = false)
-    private String status; // OPEN, IN_PROGRESS, RESOLVED
+    private String status;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    private Long sourceDatasetId;
+
+    private Long sourceRecordId;
+
+    private String sourceReferenceId;
 
     @PrePersist
     public void prePersist() {

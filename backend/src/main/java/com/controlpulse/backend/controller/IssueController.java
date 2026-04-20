@@ -27,4 +27,12 @@ public class IssueController {
     public Issue createIssue(@Valid @RequestBody Issue issue) {
         return issueService.createIssue(issue);
     }
+
+    @PatchMapping("/{issueId}/status")
+    public Issue updateIssueStatus(
+            @PathVariable Long issueId,
+            @RequestParam String status
+    ) {
+        return issueService.updateIssueStatus(issueId, status);
+    }
 }
