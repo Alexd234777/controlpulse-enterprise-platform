@@ -1,5 +1,6 @@
 package com.controlpulse.backend.service;
 
+import com.controlpulse.backend.entity.AuditLog;
 import com.controlpulse.backend.entity.Issue;
 import com.controlpulse.backend.repository.IssueRepository;
 import org.springframework.stereotype.Service;
@@ -18,9 +19,11 @@ public class IssueService {
     );
 
     private final IssueRepository issueRepository;
+    private final AuditLogService auditLogService;
 
-    public IssueService(IssueRepository issueRepository) {
+    public IssueService(IssueRepository issueRepository, AuditLogService auditLogService) {
         this.issueRepository = issueRepository;
+        this.auditLogService = auditLogService;
     }
 
     public List<Issue> getAllIssues() {
@@ -42,7 +45,24 @@ public class IssueService {
         Issue issue = issueRepository.findById(issueId)
                 .orElseThrow(() -> new RuntimeException("Issue not found with id: " + issueId));
 
+        String oldStatus = issue.getStatus();
+
+        if (oldStatus.equals(normalizedStatus)) {
+            return issue;
+        }
+
         issue.setStatus(normalizedStatus);
-        return issueRepository.save(issue);
+        Issue updatedIssue = issueRepository.save(issue);
+
+        AuditLog auditLog = AuditLog.builder()
+                .issueId(updatedIssue.getId())
+                .actionType("STATUS_CHANGED")
+                .oldValue(oldStatus)
+                .newValue(normalizedStatus)
+                .build();
+
+        auditLogService.createAuditLog(auditLog);
+
+        return updatedIssue;
     }
 }
